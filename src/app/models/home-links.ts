@@ -78,6 +78,8 @@ export const homeLinks = [
     name: 'Programowanie i AI',
     links: [
       { label: 'Claude', url: 'https://claude.ai/new' },
+      { label: 'Claude Code Docs', url: 'https://code.claude.com/docs' },
+      { label: 'Claude Platform Docs', url: 'https://platform.claude.com/docs' },
       { label: 'ChatGPT', url: 'https://chat.openai.com/' },
       { label: 'Gemini', url: 'https://gemini.google.com/app' },
       { label: 'GitHub', url: 'https://github.com/' },
