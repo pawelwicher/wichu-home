@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
-import { JsonSchema, RegisteredTool, callRegisteredTool, registeredTools } from '../webmcp/model-context';
+import {
+  JsonSchema,
+  RegisteredTool,
+  callRegisteredTool,
+  modelContextMode,
+  registeredTools,
+} from '../webmcp/model-context';
 
 @Component({
   selector: 'app-webmcp-panel',
@@ -10,12 +16,31 @@ import { JsonSchema, RegisteredTool, callRegisteredTool, registeredTools } from 
     <div class="panel">
       <h2>Panel WebMCP</h2>
       <p class="hint">
-        Narzedzia zarejestrowane przez Angulara w <code>document.modelContext</code>.
+        Narzedzia zarejestrowane przez Angulara w <code>modelContext</code>.
         Ten panel wywoluje je recznie - tak, jak zrobilby to agent AI.
       </p>
 
+      @switch (mode()) {
+        @case ('browser') {
+          <p class="mode mode-browser">
+            Tryb: <strong>WebMCP przegladarki</strong> - narzedzia widzi rowniez agent AI w przegladarce.
+          </p>
+        }
+        @case ('mock') {
+          <p class="mode mode-mock">
+            Tryb: <strong>atrapa</strong> - przegladarka nie udostepnia WebMCP, wiec narzedzia sa dostepne
+            tylko z tego panelu. W Chrome wlacz flage WebMCP w <code>chrome://flags</code> i przeladuj strone.
+          </p>
+        }
+        @default {
+          <p class="mode mode-none">
+            Tryb: <strong>brak</strong> - nie udalo sie przygotowac <code>modelContext</code>.
+          </p>
+        }
+      }
+
       @if (tools().length === 0) {
-        <p class="empty">Brak zarejestrowanych narzedzi. Sprawdz, czy atrapa modelContext zostala zainstalowana.</p>
+        <p class="empty">Brak zarejestrowanych narzedzi.</p>
       } @else {
         <div class="layout">
           <ul class="tool-list">
@@ -74,6 +99,19 @@ import { JsonSchema, RegisteredTool, callRegisteredTool, registeredTools } from 
       background: var(--color-calendar-cell-bg);
       padding: 0.1rem 0.3rem;
       border-radius: 3px;
+    }
+    .mode {
+      margin: 0 0 1.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+      background: var(--color-calendar-cell-bg);
+      border-left: 4px solid var(--color-border);
+    }
+    .mode-browser {
+      border-left-color: var(--color-accent);
+    }
+    .mode-none {
+      border-left-color: #c62828;
     }
     .layout {
       display: grid;
@@ -174,6 +212,7 @@ export class WebMcpPanel {
   private readonly argsBox = viewChild<ElementRef<HTMLTextAreaElement>>('argsBox');
 
   protected readonly tools = registeredTools;
+  protected readonly mode = modelContextMode;
   protected readonly selectedName = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly result = signal('');

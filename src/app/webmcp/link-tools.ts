@@ -102,10 +102,14 @@ export function provideLinkWebMcpTools(): EnvironmentProviders {
           return `Nazwa "${label}" jest niejednoznaczna - pasuje ${found.length} zakladek: ${found.map((l) => l.url).join(', ')}`;
         }
 
-        const opened = window.open(found[0].url, '_blank', 'noopener');
-        if (!opened) {
+        // `window.open(url, '_blank', 'noopener')` zawsze zwraca null, wiec nie da sie odroznic
+        // sukcesu od blokady. Otwieramy pusta karte, odcinamy `opener` i dopiero wtedy ladujemy adres.
+        const tab = window.open('about:blank', '_blank');
+        if (!tab) {
           return `Przegladarka zablokowala otwarcie okna. Adres do otwarcia recznie: ${found[0].url}`;
         }
+        tab.opener = null;
+        tab.location.href = found[0].url;
         return `Otwarto "${found[0].label}" pod adresem ${found[0].url}.`;
       },
     },
